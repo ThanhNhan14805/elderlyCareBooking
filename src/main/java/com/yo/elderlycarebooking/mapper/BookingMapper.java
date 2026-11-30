@@ -1,17 +1,14 @@
 package com.yo.elderlycarebooking.mapper;
 
 import com.yo.elderlycarebooking.domain.entity.Booking;
-import com.yo.elderlycarebooking.domain.entity.Payment;
 import com.yo.elderlycarebooking.dto.booking.BookingRequest;
 import com.yo.elderlycarebooking.dto.booking.BookingResponse;
-import com.yo.elderlycarebooking.dto.payment.PaymentResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.util.List;
-
 @Mapper(componentModel = "spring")
 public interface BookingMapper {
+
     // 1. Chuyển Booking (Entity) -> BookingResponse (DTO)
     @Mapping(source = "id", target = "bookingId")
     @Mapping(source = "customer.id", target = "customerId")
@@ -42,5 +39,4 @@ public interface BookingMapper {
     @Mapping(target = "discountAmount", expression = "java(request.discountAmount() != null ? request.discountAmount() : java.math.BigDecimal.ZERO)")
     @Mapping(target = "createdAt", expression = "java(java.sql.Timestamp.from(java.time.Instant.now()))")
     Booking toEntity(BookingRequest request);
-
 }

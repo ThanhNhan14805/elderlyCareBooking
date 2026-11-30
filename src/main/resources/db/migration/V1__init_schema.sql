@@ -125,7 +125,7 @@ CREATE TABLE payments (
     transaction_code VARCHAR(100)  UNIQUE,
     amount           NUMERIC(12,2) NOT NULL,
     payment_method   VARCHAR(20)   NOT NULL
-                         CHECK (payment_method IN ('CASH', 'BPAY', 'MOMO', 'VNPAY', 'VIETQR', 'CREDIT_CARD')),
+                         CHECK (payment_method IN ('CASH', 'MOMO', 'VNPAY', 'CREDIT_CARD')),
     status           VARCHAR(20)   NOT NULL DEFAULT 'PENDING'
                          CHECK (status IN ('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED')),
     paid_at          TIMESTAMP,

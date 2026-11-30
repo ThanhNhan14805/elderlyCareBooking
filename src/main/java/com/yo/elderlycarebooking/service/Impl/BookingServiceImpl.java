@@ -19,6 +19,7 @@ import com.yo.elderlycarebooking.repository.CareRecipientRepository;
 import com.yo.elderlycarebooking.repository.CaregiverRepository;
 import com.yo.elderlycarebooking.repository.auth.AuthUserRepository;
 import com.yo.elderlycarebooking.service.BookingService;
+import com.yo.elderlycarebooking.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -49,7 +50,10 @@ public class BookingServiceImpl implements BookingService {
     private final AuthUserRepository userRepository;
     private final CareRecipientRepository careRecipientRepository;
     private final CaregiverRepository caregiverRepository;
+    private final PaymentService paymentService;
     private final BookingMapper bookingMapper;
+
+
 
 
     @Override
@@ -72,6 +76,7 @@ public class BookingServiceImpl implements BookingService {
             throw new BadRequestException("Số tiền giảm giá không được vượt quá giá niêm yết của gói dịch vụ");
         }
         BigDecimal totalPrice = servicePrice.subtract(discount);
+        // startTime + khoang tgian chon goi dvu lam
         LocalTime endTime = request.startTime().plusHours(request.durationHours());
 
         Booking booking = bookingMapper.toEntity(request);
@@ -94,16 +99,16 @@ public class BookingServiceImpl implements BookingService {
         return bookingRepository.findMyBookings(username, status, pageable)
                 //.map(booking -> bookingMapper.toResponse(booking));
                 .map(bookingMapper::toResponse);
-    }
 
+    }
     // Chăm sóc viên xem danh sách đơn đang chờ nhận việc (PENDING)
     @Override
     @Transactional
     public Page<BookingResponse> getAvailableBookings(ServiceTypeEnum serviceType, Pageable pageable) {
         return bookingRepository.findAvailableBookings(serviceType, pageable)
                 .map(booking -> bookingMapper.toResponse(booking));
-    }
 
+    }
     // Chăm sóc viên xem danh sách ca làm của mình
     @Override
     @Transactional
@@ -119,7 +124,6 @@ public class BookingServiceImpl implements BookingService {
         User currentUser = findUserOrThrow(username);
         validateViewPermission(booking, currentUser);
         return bookingMapper.toResponse(booking);
-
     }
 
     @Override
@@ -129,7 +133,6 @@ public class BookingServiceImpl implements BookingService {
 
         Caregiver caregiver = caregiverRepository.findByUserUsername(username)
                 .orElseThrow(() -> new BadRequestException("Bạn cần tạo hồ sơ chuyên môn Caregiver trước khi nhận việc"));
-
         if (!Boolean.TRUE.equals(caregiver.getIsAvailable())) {
             throw new BadRequestException("Trạng thái nhận việc của bạn đang tắt. Vui lòng bật sẵn sàng nhận việc trước.");
         }
@@ -144,7 +147,7 @@ public class BookingServiceImpl implements BookingService {
                 booking.getEndTime(),
                 booking.getDurationHours()
         );
-        if (hasOverlap) {
+        if(hasOverlap){
             throw new ConflictException("Bạn đã có ca làm việc khác trùng khung giờ trong ngày " + booking.getWorkDate());
         }
 
@@ -171,9 +174,10 @@ public class BookingServiceImpl implements BookingService {
         if (booking.getCheckInTime() != null) {
             throw new ConflictException("Đơn việc này đã được chấm công bắt đầu ca trước đó");
         }
-
         LocalDateTime scheduledStart = LocalDateTime.of(booking.getWorkDate(), booking.getStartTime());
+        // gio bdau - 15 => caregiver chi duoc cham cong truoc 15p
         LocalDateTime earliestCheckIn = scheduledStart.minusMinutes(15);
+        // gio bdau + 30 => caregiver chi duoc cham cong tre nhat la 30p
         LocalDateTime latestCheckIn = scheduledStart.plusMinutes(30);
         LocalDateTime now = LocalDateTime.now(VN_ZONE);
 
@@ -192,7 +196,6 @@ public class BookingServiceImpl implements BookingService {
         booking.setStatus(StatusBookingEnum.IN_PROGRESS);
 
         return bookingMapper.toResponse(bookingRepository.save(booking));
-
     }
 
     @Override
@@ -205,15 +208,17 @@ public class BookingServiceImpl implements BookingService {
             throw new BadRequestException("Chỉ có thể kết thúc ca khi đơn đang ở trạng thái IN_PROGRESS và đã check-in");
         }
 
+        // cham cong kthuc
         booking.setCheckOutTime(Timestamp.valueOf(LocalDateTime.now(VN_ZONE)));
         booking.setStatus(StatusBookingEnum.COMPLETED);
 
+        // set tong khach hang ma caregiver do cham soc
         Caregiver caregiver = booking.getCaregiver();
         caregiver.setTotalJobsDone(caregiver.getTotalJobsDone() + 1);
         caregiverRepository.save(caregiver);
 
-        // Uỷ quyền sang PaymentService xử lý hoàn tất thanh toán nếu đơn trả tiền mặt (UNPAID)
-        // paymentService.completePendingPaymentsOnCheckout(booking);
+        // Uỷ quyền sang PaymentService xử lý hoàn tất thanh toán nếu đơn đăng ký trả tiền mặt (CASH)
+        paymentService.completePendingCashPaymentsOnCheckout(booking);
 
         return bookingMapper.toResponse(bookingRepository.save(booking));
 
@@ -238,7 +243,7 @@ public class BookingServiceImpl implements BookingService {
         booking.setStatus(StatusBookingEnum.CANCELLED);
 
         // Uỷ quyền sang PaymentService xử lý hoàn tiền / huỷ giao dịch chờ
-        // paymentService.handleBookingCancellation(booking);
+        paymentService.handleBookingCancellation(booking);
 
         return bookingMapper.toResponse(bookingRepository.save(booking));
 
@@ -251,17 +256,15 @@ public class BookingServiceImpl implements BookingService {
         return bookingRepository.searchAllBookings(status, paymentStatus, serviceType, cleanKeyword, pageable)
                 .map(bookingMapper::toResponse);
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 46e83656aac767a5935052abbf530f8b832de2e5
     }
 
+
+
     private void validateScheduleAndDuration(BookingRequest request) {
-        if (!ALLOWED_DURATIONS.contains(request.durationHours())) {
+        if(!ALLOWED_DURATIONS.contains(request.durationHours())){
             throw new BadRequestException("Thời lượng ca làm chỉ hỗ trợ: 2, 4, 6, 8, 12 hoặc 24 giờ");
         }
-        if (request.serviceType() == ServiceTypeEnum.STAY_247 && request.durationHours() != 24) {
+        if(request.serviceType() == ServiceTypeEnum.STAY_247 && request.durationHours() != 24){
             throw new BadRequestException("Gói lưu trú 24/7 (STAY_247) bắt buộc có thời lượng 24 giờ");
         }
         if (request.durationHours() < 24) {
@@ -272,12 +275,12 @@ public class BookingServiceImpl implements BookingService {
                 throw new BadRequestException("Ca làm theo giờ không được kéo dài qua 00:00 ngày hôm sau (hãy chọn gói STAY_247 nếu trực qua đêm)");
             }
         }
+        // Schedule
         LocalDateTime scheduledStart = LocalDateTime.of(request.workDate(), request.startTime());
         LocalDateTime now = LocalDateTime.now(VN_ZONE);
         if (request.workDate().isEqual(LocalDate.now(VN_ZONE)) && scheduledStart.isBefore(now)) {
             throw new BadRequestException("Giờ bắt đầu ca trong ngày hôm nay phải lớn hơn thời điểm hiện tại");
         }
-
 
     }
 
@@ -298,29 +301,31 @@ public class BookingServiceImpl implements BookingService {
     }
 
     private String generateUniqueBookingCode() {
+
         String datePart = LocalDateTime.now(VN_ZONE).format(CODE_DATE_FMT);
         String code;
         do{
             int rand = ThreadLocalRandom.current().nextInt(1000, 10000);
             code = "BC" + datePart + "-" + rand;
-        } while (bookingRepository.existsByBookingCode(code));
-        return code;
+        }while (bookingRepository.existsByBookingCode(code));
+        return  code;
     }
 
     private Booking findBookingOrThrow(Long id) {
         return bookingRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn đặt lịch với ID: " + id));
+
     }
 
     private User findUserOrThrow(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
+        return userRepository.findByUsername(username).orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
+
     }
 
     private void validateAssignedCaregiver(Booking booking, String username){
-        if (booking.getCaregiver() == null
-                || !booking.getCaregiver().getUser().getUsername().equals(username)) {
+        if(booking.getCaregiver() == null || !booking.getCaregiver().getUser().getUsername().equals(username)){
             throw new AccessDeniedException("Bạn không phải chăm sóc viên được phân công cho đơn việc này");
+
         }
     }
 
@@ -344,4 +349,5 @@ public class BookingServiceImpl implements BookingService {
 
         }
     }
+
 }

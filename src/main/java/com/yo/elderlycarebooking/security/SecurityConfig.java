@@ -75,6 +75,8 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/refresh").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/payments/vnpay-return", "/api/payments/vnpay-ipn", "/api/payments/momo-return").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/payments/momo-ipn").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .anyRequest().authenticated()

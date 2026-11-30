@@ -10,5 +10,23 @@ server:
 
 jwt:
   secret: "c2lsdmVyc3ByaW5nYm9vdG5vcm1hbHNlY3VyZWtleW11c3RiZWxvbmc0NTY3ODkwMTIzNDU2Nzg5MDEy"
-  expiration: 600000        # Access token: 10 phút (ms)
+  expiration: 600000             # Access token: 10 phút (ms)
   refresh-expiration: 604800000  # Refresh token: 7 ngày (ms)
+
+payment:
+  qr-expire-minutes: 15          # Thời gian hiệu lực quét mã QR: 15 phút
+  vnpay:
+    pay-url: "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html"
+    tmn-code: "${VNPAY_TMN_CODE:QE1LB1V0}"
+    hash-secret: "${VNPAY_HASH_SECRET:RXRCOPLFTAOUAMDCFYRONUSKRGMNZBEK}"
+    return-url: "http://localhost:9090/api/payments/vnpay-return"
+    version: "2.1.0"
+    command: "pay"
+  momo:  # (SĐT test 0963181714, mật khẩu 000000, OTP 000000)
+    endpoint: "https://test-payment.momo.vn/v2/gateway/api/create"
+    partner-code: "${MOMO_PARTNER_CODE:MOMO}"
+    access-key: "${MOMO_ACCESS_KEY:F8BBA842ECF85}"
+    secret-key: "${MOMO_SECRET_KEY:K951B6PE1waDMi640xX08PD3vg6EkVlz}"
+    redirect-url: "http://localhost:9090/api/payments/momo-return"
+    ipn-url: "http://localhost:9090/api/payments/momo-ipn"
+    request-type: "captureWallet"

@@ -230,25 +230,25 @@ INSERT INTO bookings (
 -- Phủ đủ trạng thái: SUCCESS, PENDING, FAILED (thử thanh toán lại), REFUNDED
 -- ------------------------------------------------------------------------------
 INSERT INTO payments (payment_id, booking_id, transaction_code, amount, payment_method, status, paid_at, gateway_response) VALUES
-(1,  1,  'TXN-BPAY-001',  450000,  'BPAY',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '2 days', '{"code":"00","message":"Success"}'),
-(2,  2,  'TXN-VNPAY-002A', 270000, 'VNPAY',       'FAILED',   NULL,                                    '{"code":"51","message":"Insufficient balance"}'),
-(3,  2,  'TXN-VNPAY-002B', 270000, 'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '2 days', '{"code":"00","message":"Success"}'),
-(4,  3,  'TXN-MOMO-003',  580000,  'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 day',  '{"resultCode":0,"message":"Successful"}'),
-(5,  4,  'TXN-CARD-004',  800000,  'CREDIT_CARD', 'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 day',  '{"status":"CAPTURED"}'),
-(6,  5,  'TXN-VNPAY-005', 1700000, 'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '3 days', '{"code":"00","message":"Success"}'),
-(7,  6,  'TXN-BPAY-006',  450000,  'BPAY',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '4 days', '{"code":"00","message":"Success"}'),
-(8,  7,  'TXN-CASH-007',  630000,  'CASH',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '5 days', '{"note":"Tasker collected cash"}'),
-(9,  8,  'TXN-MOMO-008',  300000,  'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '6 days', '{"resultCode":0,"message":"Successful"}'),
-(10, 9,  'TXN-BPAY-009',  450000,  'BPAY',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '3 hours','{"code":"00","message":"Success"}'),
-(11, 10, 'TXN-VNPAY-010', 750000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '5 hours','{"code":"00","message":"Success"}'),
-(12, 11, 'TXN-CARD-011',  300000,  'CREDIT_CARD', 'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '2 hours','{"status":"CAPTURED"}'),
-(13, 12, 'TXN-CASH-012',  450000,  'CASH',        'PENDING',  NULL,                                    NULL),
-(14, 13, 'TXN-VNPAY-013', 630000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 hour', '{"code":"00","message":"Success"}'),
-(15, 14, 'TXN-BPAY-014',  1650000, 'BPAY',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 hour', '{"code":"00","message":"Success"}'),
-(16, 15, 'TXN-VNPAY-015', 450000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '30 minutes', '{"code":"00","message":"Success"}'),
-(17, 16, 'TXN-BPAY-016',  300000,  'BPAY',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '20 minutes', '{"code":"00","message":"Success"}'),
-(18, 17, 'TXN-CASH-017',  630000,  'CASH',        'PENDING',  NULL,                                    NULL),
-(19, 18, 'TXN-MOMO-018',  450000,  'MOMO',        'REFUNDED', CURRENT_TIMESTAMP - INTERVAL '3 days', '{"resultCode":0,"message":"Refunded to wallet"}');
+(1,  1,  'TXN-VNPAY-001',  450000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '2 days', '{"code":"00","message":"Success"}'),
+(2,  2,  'TXN-VNPAY-002A', 270000,  'VNPAY',       'FAILED',   NULL,                                    '{"code":"51","message":"Insufficient balance"}'),
+(3,  2,  'TXN-VNPAY-002B', 270000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '2 days', '{"code":"00","message":"Success"}'),
+(4,  3,  'TXN-MOMO-003',   580000,  'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 day',  '{"resultCode":0,"message":"Successful"}'),
+(5,  4,  'TXN-CARD-004',   800000,  'CREDIT_CARD', 'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 day',  '{"status":"CAPTURED"}'),
+(6,  5,  'TXN-VNPAY-005',  1700000, 'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '3 days', '{"code":"00","message":"Success"}'),
+(7,  6,  'TXN-MOMO-006',   450000,  'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '4 days', '{"resultCode":0,"message":"Successful"}'),
+(8,  7,  'TXN-CASH-007',   630000,  'CASH',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '5 days', '{"note":"Tasker collected cash"}'),
+(9,  8,  'TXN-MOMO-008',   300000,  'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '6 days', '{"resultCode":0,"message":"Successful"}'),
+(10, 9,  'TXN-VNPAY-009',  450000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '3 hours','{"code":"00","message":"Success"}'),
+(11, 10, 'TXN-VNPAY-010',  750000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '5 hours','{"code":"00","message":"Success"}'),
+(12, 11, 'TXN-CARD-011',   300000,  'CREDIT_CARD', 'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '2 hours','{"status":"CAPTURED"}'),
+(13, 12, 'TXN-CASH-012',   450000,  'CASH',        'PENDING',  NULL,                                    NULL),
+(14, 13, 'TXN-VNPAY-013',  630000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 hour', '{"code":"00","message":"Success"}'),
+(15, 14, 'TXN-MOMO-014',   1650000, 'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '1 hour', '{"resultCode":0,"message":"Successful"}'),
+(16, 15, 'TXN-VNPAY-015',  450000,  'VNPAY',       'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '30 minutes', '{"code":"00","message":"Success"}'),
+(17, 16, 'TXN-MOMO-016',   300000,  'MOMO',        'SUCCESS',  CURRENT_TIMESTAMP - INTERVAL '20 minutes', '{"resultCode":0,"message":"Successful"}'),
+(18, 17, 'TXN-CASH-017',   630000,  'CASH',        'PENDING',  NULL,                                    NULL),
+(19, 18, 'TXN-MOMO-018',   450000,  'MOMO',        'REFUNDED', CURRENT_TIMESTAMP - INTERVAL '3 days', '{"resultCode":0,"message":"Refunded to wallet"}');
 
 -- ------------------------------------------------------------------------------
 -- 7. BẢNG NHẬT KÝ CA LÀM VIỆC (CARE_LOGS) - 16 DÒNG
