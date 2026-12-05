@@ -132,4 +132,20 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("caregiver") Caregiver caregiver
     );
 
+    // 7. Kiểm tra Caregiver có đang hoặc từng phụ trách ca chăm sóc của Người cao tuổi này không
+    @Query("""
+            SELECT COUNT(b) > 0 FROM Booking b
+            WHERE b.recipient.id = :recipientId
+              AND b.caregiver.user.id = :caregiverUserId
+              AND b.status IN (
+                  com.yo.elderlycarebooking.domain.enumm.StatusBookingEnum.ASSIGNED,
+                  com.yo.elderlycarebooking.domain.enumm.StatusBookingEnum.IN_PROGRESS,
+                  com.yo.elderlycarebooking.domain.enumm.StatusBookingEnum.COMPLETED
+              )
+            """)
+    boolean existsCaregiverAccessToRecipient(
+            @Param("recipientId") Long recipientId,
+            @Param("caregiverUserId") Long caregiverUserId
+    );
+
 }
